@@ -1,0 +1,73 @@
+scalar Time
+
+enum Role {
+  TRAVELER
+  PARTNER
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CHECKED_IN
+  COMPLETED
+}
+
+type User {
+  id: ID!
+  name: String!
+  email: String!
+  role: Role!
+  createdAt: Time!
+}
+
+type Partner {
+  id: ID!
+  name: String!
+  address: String!
+  lat: Float
+  lng: Float
+  capacity: Int!
+  approved: Boolean!
+}
+
+type Booking {
+  id: ID!
+  user: User!
+  partner: Partner!
+  status: BookingStatus!
+  qrToken: String!
+  startTime: Time!
+  endTime: Time!
+  checkInTime: Time
+  checkOutTime: Time
+}
+
+type AuthPayload {
+  user: User!
+}
+
+type Query {
+  me: User
+  partners(lat: Float!, lng: Float!): [Partner!]!
+  bookings: [Booking!]!
+}
+
+type Mutation {
+  signup(name: String!, email: String!, password: String!, role: Role!): AuthPayload!
+  login(email: String!, password: String!): AuthPayload!
+
+  createPartner(name: String!, address: String!, lat: Float, lng: Float, capacity: Int!): Partner!
+
+  createBooking(partnerId: ID!, startTime: Time!, endTime: Time!): Booking!
+  approveBooking(bookingId: ID!): Booking!
+  rejectBooking(bookingId: ID!): Booking!
+
+  checkInBooking(bookingId: ID!, qrToken: String!): Booking!
+  checkOutBooking(bookingId: ID!, qrToken: String!): Booking!
+}
+
+type Subscription {
+  bookingUpdated(userId: ID!): Booking!
+}
